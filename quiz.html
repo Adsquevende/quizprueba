@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz: Descubra Seu Nível em Meta Ads | ADS QUE VENDEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1A2332 0%, #0F1419 100%);
+      color: #1A2332;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    :root {
+      --dark: #1A2332;
+      --cyan: #00D4FF;
+      --orange: #FF6B35;
+      --white: #ffffff;
+      --light: #F5F7FA;
+      --gray: #8B9BB4;
+      --green: #48BB78;
+    }
+
+    .quiz-container {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 100%;
+      overflow: hidden;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .quiz-header {
+      background: linear-gradient(135deg, var(--dark) 0%, #0F1419 100%);
+      padding: 40px 30px;
+      text-align: center;
+      color: var(--white);
+    }
+
+    .quiz-header .badge {
+      display: inline-block;
+      background: rgba(0, 212, 255, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .quiz-header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .quiz-header p {
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .quiz-content {
+      padding: 40px 30px;
+    }
+
+    .quiz-question {
+      margin-bottom: 30px;
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .quiz-question.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .question-number {
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      background: #E2E8F0;
+      height: 4px;
+      border-radius: 2px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: var(--cyan);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: var(--light);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .option:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, 0.05);
+    }
+
+    .option.selected {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    .quiz-footer {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      justify-content: space-between;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-prev {
+      background: var(--light);
+      color: var(--dark);
+    }
+
+    .btn-prev:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-next {
+      background: var(--cyan);
+      color: var(--dark);
+      flex: 1;
+      font-weight: 700;
+    }
+
+    .btn-next:hover {
+      background: #00B8D4;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .result-screen.active {
+      display: block;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .result-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+
+    .result-description {
+      color: var(--gray);
+      font-size: 14px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .result-cta {
+      background: var(--orange);
+      color: var(--white);
+      padding: 16px 32px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-block;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+    }
+
+    .result-cta:hover {
+      background: #e55a27;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+    }
+
+    .result-bonus {
+      background: rgba(72, 187, 120, 0.1);
+      border: 2px solid var(--green);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .result-bonus h3 {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .result-bonus p {
+      color: var(--dark);
+      font-size: 13px;
+    }
+
+    @media (max-width: 480px) {
+      .quiz-content {
+        padding: 24px;
+      }
+      .question-text {
+        font-size: 16px;
+      }
+      .quiz-footer {
+        flex-direction: column;
+      }
+      .btn-prev {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <!-- HEADER -->
+    <div class="quiz-header">
+      <div class="badge">🎯 Quiz Interativo</div>
+      <h1>Descubra Seu Nível em Meta Ads</h1>
+      <p>Responda 5 perguntas rápidas e descubra exatamente o que você precisa para começar a vender</p>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="quiz-content">
+      <!-- PROGRESS BAR -->
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- QUIZ QUESTIONS -->
+      <div id="quizQuestions">
+        <!-- Question 1 -->
+        <div class="quiz-question active">
+          <div class="question-number">Pergunta 1 de 5</div>
+          <div class="question-text">Qual é seu maior desafio com Meta Ads?</div>
+          <div class="options">
+            <div class="option" data-value="1">Nunca anunciei antes e não sei por onde começar</div>
+            <div class="option" data-value="2">Já anuncio, mas meus anúncios não geram vendas</div>
+            <div class="option" data-value="3">Meus anúncios funcionam, mas não consigo escalar</div>
+            <div class="option" data-value="4">Preciso otimizar meu ROI e reduzir custos</div>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-question">
+          <div class="question-number">Pergunta 2 de 5</div>
+          <div class="question-text">Qual é seu tipo de negócio?</div>
+          <div class="options">
+            <div class="option" data-value="1">Sou empreendedor digital (infoprodutos, cursos, etc)</div>
+            <div class="option" data-value="2">Tenho e-commerce ou loja virtual</div>
+            <div class="option" data-value="3">Sou prestador de serviços (consultoria, coaching, etc)</div>
+            <div class="option" data-value="4">Tenho negócio local (loja física, consultório, etc)</div>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-question">
+          <div class="question-number">Pergunta 3 de 5</div>
+          <div class="question-text">Quanto você já investiu em anúncios no Meta Ads?</div>
+          <div class="options">
+            <div class="option" data-value="1">Nunca investi, vou começar agora</div>
+            <div class="option" data-value="2">Menos de R$ 500</div>
+            <div class="option" data-value="3">Entre R$ 500 e R$ 2.000</div>
+            <div class="option" data-value="4">Mais de R$ 2.000</div>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="quiz-question">
+          <div class="question-number">Pergunta 4 de 5</div>
+          <div class="question-text">Qual é seu objetivo principal?</div>
+          <div class="options">
+            <div class="option" data-value="1">Gerar meu primeiro cliente/venda</div>
+            <div class="option" data-value="2">Aumentar o número de vendas</div>
+            <div class="option" data-value="3">Escalar meu negócio e faturar mais</div>
+            <div class="option" data-value="4">Dominar Meta Ads e oferecer como serviço</div>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="quiz-question">
+          <div class="question-number">Pergunta 5 de 5</div>
+          <div class="question-text">Quanto você está disposto a investir em aprender Meta Ads?</div>
+          <div class="options">
+            <div class="option" data-value="1">Menos de R$ 50</div>
+            <div class="option" data-value="2">Entre R$ 50 e R$ 100</div>
+            <div class="option" data-value="3">Entre R$ 100 e R$ 500</div>
+            <div class="option" data-value="4">Mais de R$ 500 (quero formação completa)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT SCREEN -->
+      <div id="resultScreen" class="result-screen">
+        <div class="result-icon" id="resultIcon">🎯</div>
+        <div class="result-title" id="resultTitle">Resultado</div>
+        <div class="result-description" id="resultDescription">Descrição do resultado</div>
+        
+        <div class="result-bonus">
+          <h3>✅ Bônus Exclusivo</h3>
+          <p>Você receberá acesso a um mini-guia com as estratégias mais eficazes para seu perfil.</p>
+        </div>
+
+        <a href="./landing_original_com_mockups.html" class="result-cta">Ir para a Página de Vendas →</a>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="quiz-footer" id="quizFooter">
+        <button class="btn btn-prev" id="btnPrev" onclick="previousQuestion()">← Anterior</button>
+        <button class="btn btn-next" id="btnNext" onclick="nextQuestion()" disabled>Próxima →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentQuestion = 0;
+    const totalQuestions = 5;
+    const answers = [];
+    const results = {
+      beginner: {
+        icon: '🌱',
+        title: 'Iniciante - Pronto para Começar',
+        description: 'Você está no ponto de partida perfeito! O "ADS QUE VENDEM" foi criado especialmente para quem quer aprender do zero. Você vai aprender a criar sua primeira campanha lucrativa em poucos dias.'
+      },
+      intermediate: {
+        icon: '📈',
+        title: 'Intermediário - Pronto para Escalar',
+        description: 'Você já tem experiência com Meta Ads! Agora é hora de otimizar e escalar seus resultados. O "ADS QUE VENDEM" vai te mostrar as técnicas que profissionais usam para multiplicar ROI.'
+      },
+      advanced: {
+        icon: '🚀',
+        title: 'Avançado - Pronto para Dominar',
+        description: 'Você é um power user! O "ADS QUE VENDEM" vai consolidar seu conhecimento e mostrar estratégias avançadas de escala que poucos conhecem. Você vai estar pronto para oferecer como serviço.'
+      }
+    };
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function showQuestion(index) {
+      const questions = document.querySelectorAll('.quiz-question');
+      questions.forEach((q, i) => {
+        q.classList.remove('active');
+        if (i === index) q.classList.add('active');
+      });
+
+      const options = document.querySelectorAll('.option');
+      options.forEach(opt => opt.classList.remove('selected'));
+
+      updateProgress();
+      updateButtons();
+    }
+
+    function updateButtons() {
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const resultScreen = document.getElementById('resultScreen');
+
+      btnPrev.style.display = currentQuestion > 0 ? 'block' : 'none';
+
+      if (currentQuestion === totalQuestions - 1) {
+        btnNext.textContent = 'Ver Resultado →';
+      } else {
+        btnNext.textContent = 'Próxima →';
+      }
+
+      btnNext.disabled = !answers[currentQuestion];
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < totalQuestions - 1) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      } else {
+        showResult();
+      }
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    }
+
+    function showResult() {
+      const totalScore = answers.reduce((a, b) => a + b, 0);
+      const avgScore = totalScore / totalQuestions;
+
+      let resultType;
+      if (avgScore <= 1.5) {
+        resultType = 'beginner';
+      } else if (avgScore <= 2.5) {
+        resultType = 'intermediate';
+      } else {
+        resultType = 'advanced';
+      }
+
+      const result = results[resultType];
+
+      document.getElementById('quizQuestions').style.display = 'none';
+      document.getElementById('quizFooter').style.display = 'none';
+      document.getElementById('resultScreen').classList.add('active');
+
+      document.getElementById('resultIcon').textContent = result.icon;
+      document.getElementById('resultTitle').textContent = result.title;
+      document.getElementById('resultDescription').textContent = result.description;
+    }
+
+    // Event listeners for options
+    document.querySelectorAll('.option').forEach(option => {
+      option.addEventListener('click', function() {
+        const question = this.closest('.quiz-question');
+        const options = question.querySelectorAll('.option');
+        options.forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+
+        const value = parseInt(this.dataset.value);
+        answers[currentQuestion] = value;
+
+        updateButtons();
+      });
+    });
+
+    // Initialize
+    showQuestion(0);
+  </script>
+
+</body>
+</html>
